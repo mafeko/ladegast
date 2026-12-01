@@ -77,7 +77,7 @@ func (s *Server) writeSettlements(w http.ResponseWriter, r *http.Request, guest 
 		writeError(w, http.StatusBadGateway, "could not reach EVCC")
 		return
 	}
-	writeJSON(w, http.StatusOK, settlementsFor(guest, sessions))
+	writeJSON(w, http.StatusOK, settlementsFor(guest, s.adjustSessions(sessions)))
 }
 
 func (s *Server) handleGuestSettlements(w http.ResponseWriter, r *http.Request, guest store.Guest) {

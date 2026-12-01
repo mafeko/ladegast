@@ -121,7 +121,15 @@ Liste + Typen in `schema/config.md` (bzw. maschinenlesbar in
   Titel) — vor Implementierung einmal gegen die reale Config prüfen.
 - Auth: Long-lived API-Key (`evcc_...`, Bearer), verwaltet über
   `/auth/apikey`. Ladegast hält genau einen solchen Key (`LADEGAST_EVCC_API_KEY`).
-- Kein eigener Datenspeicher für Ladedaten nötig — Sessions werden bei jedem
+- **Batterie-Priorität:** EVCC bucht PV als „solar“, auch wenn die Hausbatterie
+  unter `prioritySoc` liegt (PV würde sonst die Batterie laden, Energie wird
+  nachts teuer nachgekauft). Ladegast pollt `GET /api/state` (`batterySoc`,
+  `prioritySoc`, `loadpoints[].chargePower`) alle `LADEGAST_SAMPLE_INTERVAL`,
+  nur während geladen wird, und speichert die Samples in bbolt. Pro Session
+  wird `solarPercentage` um den energiegewichteten Anteil reduziert, der bei
+  SoC < `prioritySoc` geladen wurde (→ Netzpreis). Sessions ohne Samples
+  (Zeit vor Einführung) bleiben unverändert.
+- Kein eigener Datenspeicher für Sessions nötig — Sessions werden bei jedem
   Dashboard-Request live von EVCC gezogen und aggregiert (Tag/Woche/
   Monat/Jahr). Nur Ladegast-eigene Entitäten werden persistiert (s. u.).
 

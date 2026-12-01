@@ -54,3 +54,26 @@ func (s *Server) publicPath(suffix string) string {
 func (s *Server) adminPath(suffix string) string {
 	return s.cfg.AdminPathPrefix + suffix
 }
+
+// adjustSessions applies the battery-priority correction (see
+// evcc.AdjustForBatteryPriority) using stored EVCC state samples. On any
+// problem it returns the sessions unchanged rather than failing the request.
+func (s *Server) adjustSessions(sessions []evcc.Session) []evcc.Session {
+	if s.cfg.SampleInterval <= 0 || len(sessions) == 0 {
+		return sessions
+	}
+	from, to := sessions[0].Created, sessions[0].Finished
+	for _, sess := range sessions {
+		if sess.Created.Before(from) {
+			from = sess.Created
+		}
+		if sess.Finished.After(to) {
+			to = sess.Finished
+		}
+	}
+	samples, err := s.store.Samples(from, to)
+	if err != nil || len(samples) == 0 {
+		return sessions
+	}
+	return evcc.AdjustForBatteryPriority(sessions, samples, 2*s.cfg.SampleInterval)
+}

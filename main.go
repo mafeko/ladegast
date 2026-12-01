@@ -1,12 +1,14 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 
 	"github.com/mafeko/ladegast/internal/config"
 	"github.com/mafeko/ladegast/internal/evcc"
 	"github.com/mafeko/ladegast/internal/httpserver"
+	"github.com/mafeko/ladegast/internal/sampler"
 	"github.com/mafeko/ladegast/internal/store"
 	"github.com/mafeko/ladegast/internal/webui"
 )
@@ -33,6 +35,9 @@ func main() {
 	}
 
 	evccClient := evcc.NewClient(cfg.EVCCBaseURL, cfg.EVCCAPIKey)
+	if cfg.SampleInterval > 0 {
+		go sampler.Run(context.Background(), evccClient, st, cfg.SampleInterval)
+	}
 	srv := httpserver.New(cfg, st, evccClient, assets)
 
 	log.Printf("ladegast listening on %s (public=%s admin=%s)", cfg.ListenAddr, cfg.PublicPathPrefix, cfg.AdminPathPrefix)

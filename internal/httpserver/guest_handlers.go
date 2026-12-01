@@ -122,7 +122,7 @@ func (s *Server) dashboardSummary(r *http.Request, guest store.Guest) (dashboard
 	if err != nil {
 		return dashboard{}, err
 	}
-	own := evcc.FilterByVehicle(sessions, guest.VehicleName)
+	own := s.adjustSessions(evcc.FilterByVehicle(sessions, guest.VehicleName))
 
 	summarize := func(from time.Time) evcc.Summary {
 		var in []evcc.Session
@@ -152,7 +152,7 @@ func (s *Server) handleGuestSessions(w http.ResponseWriter, r *http.Request, gue
 		writeError(w, http.StatusBadGateway, "could not reach EVCC")
 		return
 	}
-	own := evcc.FilterByVehicle(sessions, guest.VehicleName)
+	own := s.adjustSessions(evcc.FilterByVehicle(sessions, guest.VehicleName))
 	sort.Slice(own, func(i, j int) bool { return own[i].Created.After(own[j].Created) })
 
 	type sessionView struct {
