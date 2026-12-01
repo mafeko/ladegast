@@ -33,6 +33,8 @@ func (s *Server) registerAdminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+s.adminPath("/guests/{id}/view-as/dashboard"), s.requireAdmin(s.handleAdminViewAsDashboard))
 	mux.HandleFunc("GET "+s.adminPath("/guests/{id}/view-as/sessions"), s.requireAdmin(s.handleAdminViewAsSessions))
 	mux.HandleFunc("GET "+s.adminPath("/guests/{id}/view-as/settlements"), s.requireAdmin(s.handleAdminViewAsSettlements))
+	mux.HandleFunc("GET "+s.adminPath("/settings"), s.requireAdmin(s.handleAdminGetSettings))
+	mux.HandleFunc("PUT "+s.adminPath("/settings"), s.requireAdmin(s.handleAdminPutSettings))
 	mux.HandleFunc("POST "+s.adminPath("/guests/{id}/settlements"), s.requireAdmin(s.handleAdminCreateSettlement))
 	mux.HandleFunc("DELETE "+s.adminPath("/guests/{id}/settlements/{sid}"), s.requireAdmin(s.handleAdminDeleteSettlement))
 }

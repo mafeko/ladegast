@@ -28,10 +28,6 @@ type Config struct {
 	RateLimitMaxAttempts int
 	RateLimitWindow      time.Duration
 
-	// SampleInterval is how often EVCC's state is sampled for battery-aware
-	// solar billing. 0 disables sampling and the correction.
-	SampleInterval time.Duration
-
 	// AdminAllowRemote disables the local-only guard on the admin area.
 	AdminAllowRemote bool
 }
@@ -80,13 +76,6 @@ func load(getenv func(string) string) (Config, error) {
 		errs = append(errs, fmt.Sprintf("LADEGAST_RATE_LIMIT_WINDOW: invalid duration %q", windowRaw))
 	}
 	cfg.RateLimitWindow = window
-
-	sampleRaw := withDefault(getenv("LADEGAST_SAMPLE_INTERVAL"), "60s")
-	sampleInterval, err := time.ParseDuration(sampleRaw)
-	if err != nil || sampleInterval < 0 {
-		errs = append(errs, fmt.Sprintf("LADEGAST_SAMPLE_INTERVAL: invalid duration %q", sampleRaw))
-	}
-	cfg.SampleInterval = sampleInterval
 
 	allowRemoteRaw := withDefault(getenv("LADEGAST_ADMIN_ALLOW_REMOTE"), "false")
 	allowRemote, err := strconv.ParseBool(allowRemoteRaw)

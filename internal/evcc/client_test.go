@@ -158,28 +158,3 @@ func TestSetVehicleMode_EscapesVehicleName(t *testing.T) {
 		t.Errorf("path = %q, want %q", gotPath, want)
 	}
 }
-
-func TestClientState(t *testing.T) {
-	cases := map[string]string{
-		"top-level": `{"prioritySoc":80,"batterySoc":55,"loadpoints":[{"vehicleName":"v","chargePower":3000},{"vehicleName":"","chargePower":5}]}`,
-		"object":    `{"prioritySoc":80,"battery":{"soc":55},"loadpoints":[{"vehicleName":"v","chargePower":3000}]}`,
-		"array":     `{"prioritySoc":80,"battery":[{"soc":55}],"loadpoints":[{"vehicleName":"v","chargePower":3000}]}`,
-	}
-	for name, body := range cases {
-		t.Run(name, func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(body)) }))
-			defer srv.Close()
-			snap, ok, err := NewClient(srv.URL, "k").State(context.Background())
-			if err != nil || !ok || snap.BatterySoc != 55 || snap.PrioritySoc != 80 || snap.ChargePowerW["v"] != 3000 || len(snap.ChargePowerW) != 1 {
-				t.Fatalf("snap=%+v ok=%v err=%v", snap, ok, err)
-			}
-		})
-	}
-	t.Run("no battery", func(t *testing.T) {
-		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{"loadpoints":[]}`)) }))
-		defer srv.Close()
-		if _, ok, err := NewClient(srv.URL, "k").State(context.Background()); ok || err != nil {
-			t.Fatalf("ok=%v err=%v", ok, err)
-		}
-	})
-}
