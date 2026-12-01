@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/mafeko/ladegast/compare/v1.4.0...v1.5.0) (2026-12-01)
+
+
+### Features
+
+* optional InfluxDB-based battery minimum for solar billing ([#13](https://github.com/mafeko/ladegast/issues/13)) ([a7a0214](https://github.com/mafeko/ladegast/commit/a7a0214e3e60e53c229eb8d2af5813ef89a54a55))
+
 # [1.4.0](https://github.com/mafeko/ladegast/compare/v1.3.0...v1.4.0) (2026-11-16)
 
 
