@@ -1,6 +1,7 @@
 // Package store persists Ladegast's own entities (guests, admins, login
-// rate-limiting) in a local bbolt file. Charging data itself is never
-// stored here — it is read live from EVCC (see internal/evcc).
+// rate-limiting, operator settings) in a local bbolt file. Charging data
+// itself is never stored here — it is read live from EVCC (see
+// internal/evcc).
 package store
 
 import (
@@ -11,12 +12,13 @@ import (
 	bolt "go.etcd.io/bbolt"
 )
 
-var buckets = []string{bucketGuests, bucketAdmins, bucketRateLimit}
+var buckets = []string{bucketGuests, bucketAdmins, bucketRateLimit, bucketSettings}
 
 const (
 	bucketGuests    = "guests"
 	bucketAdmins    = "admins"
 	bucketRateLimit = "rate_limit"
+	bucketSettings  = "settings"
 
 	// legacyBucketGuests is the pre-rename name of bucketGuests; existing
 	// databases are migrated on Open.

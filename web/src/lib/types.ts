@@ -90,3 +90,24 @@ export interface Settlements {
   settlements: Settlement[]
   open: OpenAmount
 }
+
+export interface InfluxSettings {
+  url: string
+  org: string
+  bucket: string
+  measurement: string
+  field: string
+  /** The token is write-only; the server only says whether one is stored. */
+  tokenSet: boolean
+}
+
+export interface Settings {
+  /** Battery SoC (%) below which PV energy is billed as grid; 0 = off. */
+  batteryMinSoc: number
+  influx: InfluxSettings
+}
+
+export interface SettingsInput {
+  batteryMinSoc: number
+  influx: Omit<InfluxSettings, 'tokenSet'> & { token?: string }
+}

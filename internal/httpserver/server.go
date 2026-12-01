@@ -22,6 +22,7 @@ type Server struct {
 	assets        fs.FS
 	secret        []byte
 	secureCookies bool
+	battery       batteryCache
 }
 
 func New(cfg config.Config, st *store.Store, evccClient *evcc.Client, assets fs.FS) *Server {

@@ -121,6 +121,17 @@ Liste + Typen in `schema/config.md` (bzw. maschinenlesbar in
   Titel) — vor Implementierung einmal gegen die reale Config prüfen.
 - Auth: Long-lived API-Key (`evcc_...`, Bearer), verwaltet über
   `/auth/apikey`. Ladegast hält genau einen solchen Key (`LADEGAST_EVCC_API_KEY`).
+- **Batterie-Mindeststand (optional):** EVCC bucht PV als „solar“, auch wenn
+  sie sonst die Hausbatterie geladen hätte (die Energie wird später teuer
+  nachgekauft). Der Admin kann im Admin-Board einen Mindest-SoC (%) und eine
+  InfluxDB-v2-Verbindung (URL, Org, Bucket, Token, Measurement/Feld,
+  Default `batterySoc`/`value` wie EVCCs Influx-Output) hinterlegen
+  (bbolt-Bucket `settings`, Token write-only). Pro beendeter Session wird der
+  Zeitanteil mit SoC < Mindeststand per Flux-Query ermittelt und
+  `solarPercentage` um diesen Anteil gekürzt (→ Netzpreis). Zeitgewichtet, da
+  keine Ladeleistung einbezogen wird. Ohne Konfiguration oder bei
+  Influx-Fehlern gilt der EVCC-Wert unverändert. Ergebnisse beendeter
+  Sessions werden im Speicher gecacht.
 - Kein eigener Datenspeicher für Ladedaten nötig — Sessions werden bei jedem
   Dashboard-Request live von EVCC gezogen und aggregiert (Tag/Woche/
   Monat/Jahr). Nur Ladegast-eigene Entitäten werden persistiert (s. u.).

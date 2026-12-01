@@ -11,6 +11,8 @@ import type {
   Mode,
   RegeneratedLink,
   SessionView,
+  Settings,
+  SettingsInput,
   Settlements,
 } from './types'
 
@@ -44,6 +46,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   'rates must not be negative': 'Preise dürfen nicht negativ sein.',
   'settlement not found': 'Abrechnung nicht gefunden.',
   'settlement time must not be in the future': 'Der Abrechnungszeitpunkt darf nicht in der Zukunft liegen.',
+  'batteryMinSoc must be between 0 and 100': 'Der Batterie-Mindeststand muss zwischen 0 und 100 liegen.',
+  'influx url, org, bucket and token are required for a battery minimum':
+    'Für den Batterie-Mindeststand sind InfluxDB-URL, Organisation, Bucket und Token nötig.',
+  'could not query InfluxDB with these settings': 'InfluxDB-Abfrage fehlgeschlagen. URL, Organisation, Bucket und Token prüfen.',
   'internal error': 'Interner Fehler.',
 }
 
@@ -157,4 +163,12 @@ export function createSettlement(id: string, at?: string): Promise<{ id: string;
 
 export function deleteSettlement(id: string, settlementId: string): Promise<void> {
   return request('DELETE', `${ADMIN_PREFIX}/guests/${id}/settlements/${settlementId}`)
+}
+
+export function getSettings(): Promise<Settings> {
+  return request('GET', `${ADMIN_PREFIX}/settings`)
+}
+
+export function updateSettings(input: SettingsInput): Promise<Settings> {
+  return request('PUT', `${ADMIN_PREFIX}/settings`, input)
 }

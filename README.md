@@ -32,6 +32,7 @@ Ideas and bug reports are welcome as GitHub issues.
 A home-wallbox owner runs EVCC. Guests occasionally charge there. Ladegast sits in front of EVCC and gives each guest a minimal, private view:
 
 - **Usage insight:** sessions, energy (solar vs. grid), and cost over a selectable time range.
+- **Battery-aware solar (optional):** with an InfluxDB v2 holding the battery SoC and a minimum SoC set in the admin area, PV energy charged while the house battery was below that level is billed at the grid rate.
 - **Own tariffs:** cost is computed with per-guest solar/grid rates, not EVCC's tariff.
 
 The owner (admin) manages guests and tariffs. Guests never see EVCC itself.
